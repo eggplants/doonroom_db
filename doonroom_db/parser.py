@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, TypedDict
 
 from bs4 import BeautifulSoup, Tag
 
+from . import progress
+
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
@@ -48,7 +50,7 @@ class Parser:
 
     def parse(self, path: str) -> list[DatasDict]:
         """Extract required information from the page sources and scrape it."""
-        print(path, end="\r")
+        progress.show(path)
         bs = BeautifulSoup(Path(path).read_text(encoding="utf-8"), "lxml")
         pages = bs.find_all("article", attrs={"itemtype": "http://schema.org/BlogPosting"})
 
@@ -83,7 +85,7 @@ class Parser:
                 },
             )
 
-        print(" " * 30, end="\r")
+        progress.clear()
         return ext_page_data
 
     @staticmethod

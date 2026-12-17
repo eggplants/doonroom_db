@@ -86,10 +86,11 @@ lint.per-file-ignores."doonroom_db/database.py" = [
 ]
 lint.per-file-ignores."doonroom_db/download.py" = [
   "S310", # URL open for permitted schemes (the scheme is checked right before the request)
-  "T201", # `print` found (progress line)
 ]
 lint.per-file-ignores."doonroom_db/parser.py" = [
   "N818", # Exception name without an Error suffix (`ParseUnknownCategory` is public)
+]
+lint.per-file-ignores."doonroom_db/progress.py" = [
   "T201", # `print` found (progress line)
 ]
 lint.per-file-ignores."scripts/**" = [

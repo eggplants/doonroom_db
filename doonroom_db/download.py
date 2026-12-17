@@ -6,6 +6,8 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+from . import progress
+
 TIMEOUT = 60
 """Seconds to wait on a listing page before giving up, so a stalled connection fails the run."""
 
@@ -29,7 +31,7 @@ class Download:
             page_param = f"?p={pagenation}"
             filename = self.root[(self.root.rfind("/") + 1) :] + page_param
             url = self.root + page_param
-            print(url, end="\r")
+            progress.show(url)
 
             if not url.lower().startswith("http"):
                 msg = f"not an http(s) URL: {url}"
@@ -44,7 +46,7 @@ class Download:
             else:
                 break
 
-        print(" " * 30, end="\r")
+        progress.clear()
 
     @staticmethod
     def __check_article_exist(source: str) -> bool:

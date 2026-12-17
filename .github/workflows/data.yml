@@ -41,6 +41,9 @@ jobs:
       # `ddb` downloads every listing page again and appends to an existing
       # database, so each run builds from empty instead of restoring the last one.
       - name: Crawl both categories into a new database
+        # Write each progress line out as soon as it is printed.
+        env:
+          PYTHONUNBUFFERED: "1"
         run: |
           set -euo pipefail
           # Answer the "Download pages?" prompt. `yes` would die of SIGPIPE

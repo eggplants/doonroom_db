@@ -60,6 +60,9 @@ Prefer a targeted `lint.per-file-ignores` entry with a comment over a scattered 
   bulk-inserts the rows. SQL errors are printed and the build carries on, so an
   existing `doonroom.db` only reports "table already exists" and gets the rows
   appended.
+- **`doonroom_db/progress.py`** -- the progress lines of `Download` and
+  `Parser`. They overwrite each other on a terminal; anywhere else, such as
+  the `data.yml` log, each one gets its own line and is flushed at once.
 - **`doonroom_db/cli.py`** -- argparse entry point (`ddb`). It asks
   `Download pages? >>` on stdin, and `data.yml` answers with
   `printf 'y\n' | ddb`, so keep that prompt. `main()` takes an optional
