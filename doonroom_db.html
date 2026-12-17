@@ -25,6 +25,7 @@
             <ul>
   <li><a href="#doonroom_db">doonroom_db</a>
   <ul>
+    <li><a href="#database">Database</a></li>
     <li><a href="#installation">Installation</a></li>
     <li><a href="#build-db">Build DB</a></li>
     <li><a href="#log">Log</a></li>
@@ -62,9 +63,9 @@ doonroom_db    </h1>
 "><img src="https://img.shields.io/pypi/v/doonroom-db?color=blue
   " alt="PyPI" /></a> <a href="https://github.com/eggplants/doonroom_db/actions/workflows/ci.yml
 "><img src="https://github.com/eggplants/doonroom_db/actions/workflows/ci.yml/badge.svg
-  " alt="CI" /></a> <a href="https://github.com/eggplants/doonroom_db/actions/workflows/db_scheduled_release.yml
-"><img src="https://github.com/eggplants/doonroom_db/actions/workflows/db_scheduled_release.yml/badge.svg
-  " alt="DB scheduled release" /></a></p>
+  " alt="CI" /></a> <a href="https://github.com/eggplants/doonroom_db/actions/workflows/data.yml
+"><img src="https://github.com/eggplants/doonroom_db/actions/workflows/data.yml/badge.svg
+  " alt="data" /></a></p>
 
 <p><a href="https://github.com/eggplants/doonroom_db/pkgs/container/doonroom_db
 "><img src="https://ghcr-badge.egpl.dev/eggplants/doonroom_db/size
@@ -77,6 +78,21 @@ doonroom_db    </h1>
 <li>[同人音声] (Dojin Voice) and [催眠音声] (Hypno Voice)</li>
 </ul></li>
 </ul>
+
+<h2 id="database">Database</h2>
+
+<p><a href="https://github.com/eggplants/doonroom_db/actions/workflows/data.yml"><code>data.yml</code></a> rebuilds the database on the 1st of every month and replaces
+the files attached to the <a href="https://github.com/eggplants/doonroom_db/releases/tag/v0.0.0"><code>v0.0.0</code></a> release:</p>
+
+<ul>
+<li><a href="https://github.com/eggplants/doonroom_db/releases/download/v0.0.0/doonroom.db.zip"><code>doonroom.db.zip</code></a>: the SQLite3 database</li>
+<li><a href="https://github.com/eggplants/doonroom_db/releases/download/v0.0.0/doonroom_my.sql.zip"><code>doonroom_my.sql.zip</code></a>: the same data as a MySQL dump</li>
+</ul>
+
+<div class="pdoc-code codehilite">
+<pre><span></span><code>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>v0.0.0<span class="w"> </span>--repo<span class="w"> </span>eggplants/doonroom_db<span class="w"> </span>--pattern<span class="w"> </span>doonroom.db.zip
+</code></pre>
+</div>
 
 <h2 id="installation">Installation</h2>
 
