@@ -16,7 +16,8 @@ def fake_site(tmp_path, monkeypatch, make_listing, full_article):
     monkeypatch.chdir(tmp_path)
     requested = []
 
-    def urlopen(request):
+    def urlopen(request, timeout):
+        assert timeout == download.TIMEOUT
         url = request.full_url
         requested.append(url)
         page = int(url.rsplit("=", 1)[1])

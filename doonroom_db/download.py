@@ -6,6 +6,9 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+TIMEOUT = 60
+"""Seconds to wait on a listing page before giving up, so a stalled connection fails the run."""
+
 
 class Download:
     def __init__(self, category: str, root: str) -> None:
@@ -33,7 +36,7 @@ class Download:
                 raise ValueError(msg)
 
             req = urllib.request.Request(url)
-            with urllib.request.urlopen(req) as response:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
                 source = response.read().decode("utf-8")
 
             if self.__check_article_exist(source):
