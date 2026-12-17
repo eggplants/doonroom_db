@@ -8,10 +8,10 @@
   <https://github.com/eggplants/doonroom_db/actions/workflows/ci.yml/badge.svg>
   )](
   <https://github.com/eggplants/doonroom_db/actions/workflows/ci.yml>
-) [![DB scheduled release](
-  <https://github.com/eggplants/doonroom_db/actions/workflows/db_scheduled_release.yml/badge.svg>
+) [![data](
+  <https://github.com/eggplants/doonroom_db/actions/workflows/data.yml/badge.svg>
   )](
-  <https://github.com/eggplants/doonroom_db/actions/workflows/db_scheduled_release.yml>
+  <https://github.com/eggplants/doonroom_db/actions/workflows/data.yml>
 )
 
 [![ghcr size](
@@ -27,6 +27,23 @@
 [同人音声の部屋]: http://doonroom.blog.jp/
 [同人音声]: http://doonroom.blog.jp/archives/cat_966405.html
 [催眠音声]: http://doonroom.blog.jp/archives/cat_966995.html
+
+## Database
+
+[`data.yml`][data] rebuilds the database on the 1st of every month and replaces
+the files attached to the [`v0.0.0`][snapshot] release:
+
+- [`doonroom.db.zip`][db]: the SQLite3 database
+- [`doonroom_my.sql.zip`][sql]: the same data as a MySQL dump
+
+```bash
+gh release download v0.0.0 --repo eggplants/doonroom_db --pattern doonroom.db.zip
+```
+
+[data]: https://github.com/eggplants/doonroom_db/actions/workflows/data.yml
+[snapshot]: https://github.com/eggplants/doonroom_db/releases/tag/v0.0.0
+[db]: https://github.com/eggplants/doonroom_db/releases/download/v0.0.0/doonroom.db.zip
+[sql]: https://github.com/eggplants/doonroom_db/releases/download/v0.0.0/doonroom_my.sql.zip
 
 ## Installation
 

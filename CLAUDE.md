@@ -8,9 +8,11 @@ A scraper that builds an unofficial SQLite database of the reviews on
 [同人音声の部屋](http://doonroom.blog.jp/). `ddb` walks the 同人音声 (`dojin`) and
 催眠音声 (`hypno`) category listings, saves every listing page, parses the
 articles on them and writes `page`, `link`, `tag` and `play` tables into
-`./doonroom.db`. `db_scheduled_release.yml` runs it monthly and attaches the
-database and a MySQL dump (`scripts/sqlite_mysql_conv.py`) to a `month<yymmdd>`
-release.
+`./doonroom.db`. `data.yml` runs it monthly from an empty directory and
+replaces `doonroom.db.zip` and `doonroom_my.sql.zip` (the MySQL dump made by
+`scripts/sqlite_mysql_conv.py`) on the `v0.0.0` release. It never restores the
+last snapshot first: `ddb` fetches every page again and appends to an existing
+database, so a restored one would end up with every row twice.
 
 Everything is relative to the working directory: `./dojin`, `./hypno`,
 `./doonroom.db` and the SQL log `./log`. The only runtime dependencies are
@@ -59,16 +61,20 @@ Prefer a targeted `lint.per-file-ignores` entry with a comment over a scattered 
   existing `doonroom.db` only reports "table already exists" and gets the rows
   appended.
 - **`doonroom_db/cli.py`** -- argparse entry point (`ddb`). It asks
-  `Download pages? >>` on stdin, and the scheduled release answers with
-  `yes | ddb`, so keep that prompt. `main()` takes an optional argument list so
-  the tests can drive it without touching `sys.argv`.
+  `Download pages? >>` on stdin, and `data.yml` answers with
+  `printf 'y\n' | ddb`, so keep that prompt. `main()` takes an optional
+  argument list so the tests can drive it without touching `sys.argv`.
 - **`doonroom_db/__main__.py`** -- makes `python -m doonroom_db` work.
 - **`scripts/sqlite_mysql_conv.py`** -- turns `sqlite3 .dump` output into MySQL SQL.
 
 ## Versioning and releases
 
 Versions come from git tags via `uv-dynamic-versioning`; nothing in the repo hard-codes one.
-Only `v*` tags count: the `week*` and `month*` tags belong to the database releases.
+`v0.0.0` is not a version: it is the database snapshot release of `data.yml`,
+and its tag sits on the root commit so that it is never the nearest `v*` tag
+(on `master` it would make every build `0.0.0`). `data.yml` creates it with
+`GITHUB_TOKEN`, and `release.yml` skips it; never put it on `master`. The
+`week*` and `month*` tags belong to the old dated database releases.
 Pushing a `v*.*.*` tag runs `release.yml`, which creates the GitHub release and then publishes to
 PyPI and GHCR.
 

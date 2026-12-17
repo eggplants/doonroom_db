@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*.*.*"
+      # The database snapshot release of data.yml, not a package version.
+      - "!v0.0.0"
 
 permissions:
   contents: read
