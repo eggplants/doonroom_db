@@ -30,19 +30,19 @@ def replace_sqlite_to_mysql(line: str) -> str:
 def replace_quotes(line: str) -> str:
     """Fix differences of escape quotes."""
     in_string = False
-    newLine = ""
+    new_line = ""
     for c in line:
         if not in_string and c == "'":
             in_string = True
         elif not in_string and c == '"':
-            newLine += "`"
+            new_line += "`"
             continue
         elif c == "'":
             in_string = False
 
-        newLine += c
+        new_line += c
 
-    return newLine
+    return new_line
 
 
 def main() -> None:

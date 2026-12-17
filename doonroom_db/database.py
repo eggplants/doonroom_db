@@ -1,42 +1,52 @@
 from __future__ import annotations
 
+import sys
+from pathlib import Path
 from sqlite3 import Error, connect
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from .parser import DatasDict
+if TYPE_CHECKING:
+    from .parser import DatasDict
 
 
 class DoonDatabase:
     def __init__(self, db_filepath: str) -> None:
         """Init."""
         self.db_filepath = db_filepath
-        self.log = open("log", "w")
+        # Every issued SQL statement is appended here; each run starts it afresh.
+        self.log = Path("log")
+        self.log.write_text("", encoding="utf-8")
         self.init_database()
 
     def init_database(self) -> None:
         """Create a db file and tables if not exists."""
-        connect(self.db_filepath)
+        connect(self.db_filepath).close()
         self.create_tables()
 
-    def connect_db(self, sql: str, p: list[Any] = [tuple()]) -> None:
-        """Connect to the database and execute the SQL."""
+    def connect_db(self, sql: str, params: list[tuple[Any, ...]] | None = None) -> None:
+        """Connect to the database and execute the SQL.
+
+        Args:
+            sql: The statement to run.
+            params: Run the statement once per tuple with `executemany`. Without it,
+                the statement runs once with `execute`.
+        """
         conn = None
         try:
-            conn = connect(self.db_filepath)
-            conn.set_trace_callback(lambda _: print(_, file=self.log))
+            with self.log.open("a", encoding="utf-8") as log:
+                conn = connect(self.db_filepath)
+                conn.set_trace_callback(lambda statement: log.write(f"{statement}\n"))
 
-            c = conn.cursor()
-            if not p:
-                c.execute(sql)
-            else:
-                c.executemany(sql, p)
+                c = conn.cursor()
+                if params is None:
+                    c.execute(sql)
+                else:
+                    c.executemany(sql, params)
 
-            conn.commit()
+                conn.commit()
         except Error as e:
             print(e)
-            import sys
-
-            print(p, file=sys.stderr)
+            print(params, file=sys.stderr)
         finally:
             if conn:
                 conn.close()
@@ -46,7 +56,6 @@ class DoonDatabase:
 
     def create_tables(self) -> None:
         """Create the tables."""
-
         self.__create_table(
             """page (
                     page_id integer,
@@ -57,36 +66,35 @@ class DoonDatabase:
                     rating integer,
                     category text,
                     type text
-                ) """
+                ) """,
         )
         self.__create_table(
             """link (
                     page_id integer,
                     buy_link text,
                     type text
-                ) """
+                ) """,
         )
         self.__create_table(
             """tag (
                     page_id integer,
                     tag text
-                ) """
+                ) """,
         )
         self.__create_table(
             """play (
                     page_id integer,
                     play text
-                ) """
+                ) """,
         )
 
     @staticmethod
     def __categorize_link(link: str) -> str:
         if "dlsite" in link:
             return "dlsite"
-        elif "dmm" in link:
+        if "dmm" in link:
             return "dmm"
-        else:
-            return "other"
+        return "other"
 
     def push(self, datas: list[DatasDict]) -> None:
         """Insert data to the database."""
@@ -102,14 +110,9 @@ class DoonDatabase:
                     data["rating"],
                     data["category"],
                     data["type"],
-                )
+                ),
             )
-            link_data.extend(
-                [
-                    ((data["page_id"], link, self.__categorize_link(link)))
-                    for link in data["buy_links"]
-                ]
-            )
+            link_data.extend([(data["page_id"], link, self.__categorize_link(link)) for link in data["buy_links"]])
             tag_data.extend([(data["page_id"], tag) for tag in data["tags"]])
             play_data.extend([(data["page_id"], play) for play in data["plays"]])
 

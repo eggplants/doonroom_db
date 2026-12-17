@@ -1,29 +1,23 @@
 # doonroom_db
 
-[![PyPI version](
-  https://img.shields.io/pypi/v/doonroom-db?color=blue
-)](
-  https://pypi.org/project/doonroom-db/
-)
-
-[![release](
-  https://github.com/eggplants/doonroom_db/actions/workflows/release.yml/badge.svg
+[![PyPI](
+  <https://img.shields.io/pypi/v/doonroom-db?color=blue>
   )](
-  https://github.com/eggplants/doonroom_db/actions/workflows/release.yml
+  <https://pypi.org/project/doonroom-db/>
+) [![CI](
+  <https://github.com/eggplants/doonroom_db/actions/workflows/ci.yml/badge.svg>
+  )](
+  <https://github.com/eggplants/doonroom_db/actions/workflows/ci.yml>
 ) [![DB scheduled release](
-  https://github.com/eggplants/doonroom_db/actions/workflows/db_scheduled_release.yml/badge.svg
+  <https://github.com/eggplants/doonroom_db/actions/workflows/db_scheduled_release.yml/badge.svg>
   )](
-  https://github.com/eggplants/doonroom_db/actions/workflows/db_scheduled_release.yml
+  <https://github.com/eggplants/doonroom_db/actions/workflows/db_scheduled_release.yml>
 )
 
-[![Maintainability](
-  https://api.codeclimate.com/v1/badges/aa5bc7bb4dbc9209ab8e/maintainability
-  )](
-  https://codeclimate.com/github/eggplants/doonroom_db/maintainability
-) [![pre-commit.ci status](
-  https://results.pre-commit.ci/badge/github/eggplants/doonroom_db/master.svg
-  )](
-  https://results.pre-commit.ci/latest/github/eggplants/doonroom_db/master
+[![ghcr size](
+  <https://ghcr-badge.egpl.dev/eggplants/doonroom_db/size>
+)](
+  <https://github.com/eggplants/doonroom_db/pkgs/container/doonroom_db>
 )
 
 - A Building Tool for [同人音声の部屋] Unofficial DB
@@ -34,13 +28,31 @@
 [同人音声]: http://doonroom.blog.jp/archives/cat_966405.html
 [催眠音声]: http://doonroom.blog.jp/archives/cat_966995.html
 
-## Install
+## Installation
 
 ```bash
+# mise via pipx
+mise use -g pipx:doonroom-db
+
+# pipx
+pipx install doonroom-db
+
+# pip
 pip install doonroom-db
 ```
 
+### Docker
+
+```bash
+docker pull ghcr.io/eggplants/doonroom_db
+
+docker run --rm -it -v "$PWD:/work" -w /work ghcr.io/eggplants/doonroom_db
+```
+
 ## Build DB
+
+`ddb` writes the downloaded pages to `./dojin` and `./hypno`, and the database
+to `./doonroom.db`.
 
 ```shellsession
 $ ddb
@@ -55,27 +67,33 @@ Download pages? >> y
 ## SQL Schema (SQLite3)
 
 ```sql
-create table page {
+create table page (
   page_id integer,
   article_link text,
-  post_date text,
+  post_date integer, -- unix time
   title text,
   body text,
   rating integer, -- `99` when the page is unrated
   category text,
-  type text -- [dojin|hypno|other]
-}
-create table link {
+  type text -- [dojin|hypno]
+);
+create table link (
   page_id integer,
   buy_link text,
-  type text -- [dlsite|fanza|other]
-}
-create table tag {
+  type text -- [dlsite|dmm|other]
+);
+create table tag (
   page_id integer,
   tag text
-}
-create table play {
+);
+create table play (
   page_id integer,
   play text
-}
+);
 ```
+
+## License
+
+[MIT License](
+  <https://github.com/eggplants/doonroom_db/blob/master/LICENSE.txt>
+)

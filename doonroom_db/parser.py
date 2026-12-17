@@ -1,11 +1,14 @@
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import re
-from typing import Match, Sequence, TypedDict, cast
+from pathlib import Path
+from typing import TYPE_CHECKING, TypedDict
 
-from bs4 import BeautifulSoup
-from bs4.element import Tag
+from bs4 import BeautifulSoup, Tag
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 
 class ParseUnknownCategory(Exception):
@@ -26,69 +29,59 @@ class DatasDict(TypedDict):
     plays: list[str]
 
 
+def _select(tag: Tag, selector: str) -> Tag:
+    """Return the first element under `tag` matching `selector`, never None."""
+    found = tag.select_one(selector)
+    if found is None:
+        msg = f"nothing matches {selector!r} in <{tag.name}>"
+        raise ValueError(msg)
+    return found
+
+
 class Parser:
     def __init__(self, category: str) -> None:
         """Init."""
         if category not in ["hypno", "dojin"]:
-            raise ParseUnknownCategory("Unknown Category: %s" % category)
-        else:
-            self.category = category
+            msg = f"Unknown Category: {category}"
+            raise ParseUnknownCategory(msg)
+        self.category = category
 
     def parse(self, path: str) -> list[DatasDict]:
         """Extract required information from the page sources and scrape it."""
-
         print(path, end="\r")
-        bs = BeautifulSoup(open(path).read(), "lxml")
-        pages = bs.find_all(
-            "article", attrs={"itemtype": "http://schema.org/BlogPosting"}
-        )
+        bs = BeautifulSoup(Path(path).read_text(encoding="utf-8"), "lxml")
+        pages = bs.find_all("article", attrs={"itemtype": "http://schema.org/BlogPosting"})
 
-        ext_page_data = []
+        ext_page_data: list[DatasDict] = []
         for page in pages:
-            page = cast(Tag, page)
-            data = cast(DatasDict, {})
-
-            data["page_id"] = int(re.findall(r"\d+", page.h1.a["href"])[0])
-
-            data["article_link"] = page.h1.a["href"]
-
-            data["post_date"] = int(
-                datetime.datetime.fromisoformat(page.time["datetime"]).timestamp()
-            )
-
-            data["title"] = page.h1.a.text
-
-            data["body"] = page.select_one("div.article-body-inner").get_text()
-
-            data["rating"] = self.__get_rate(
-                re.search(r"[■□]{10}　(\d+)", page.get_text())
-            )
-
-            data["category"] = page.find_all("dd", class_="article-category1")[-1].text
+            title_link = _select(page, "h1 a")
+            article_link = str(title_link["href"])
 
             hrefs = list(map(self.__extract_href, page.find_all("a", href=True)))
-            data["buy_links"] = list(
+
+            plays = page.select_one('span[style="color: rgb(238, 102, 0);"],span[style="color:#ee6600"]')
+
+            ext_page_data.append(
                 {
-                    self.__convert_product_from_aff(i)
-                    for i in hrefs
-                    if i is not None and "doonroom.blog.jp" not in i
-                }
+                    "page_id": int(re.findall(r"\d+", article_link)[0]),
+                    "article_link": article_link,
+                    "post_date": int(dt.datetime.fromisoformat(str(_select(page, "time")["datetime"])).timestamp()),
+                    "title": title_link.text,
+                    "body": _select(page, "div.article-body-inner").get_text(),
+                    "rating": self.__get_rate(re.search(r"[■□]{10}　(\d+)", page.get_text())),
+                    "category": page.find_all("dd", class_="article-category1")[-1].text,
+                    "buy_links": list(
+                        {
+                            self.__convert_product_from_aff(i)
+                            for i in hrefs
+                            if i is not None and "doonroom.blog.jp" not in i
+                        },
+                    ),
+                    "tags": self.__extract_text(_select(page, "dl").find_all("a")),
+                    "type": self.category,
+                    "plays": re.findall(r"\w+", plays.text) if plays else [],
+                },
             )
-
-            data["tags"] = self.__extract_text(page.dl.find_all("a"))
-
-            plays = page.select_one(
-                'span[style="color: rgb(238, 102, 0);"],' 'span[style="color:#ee6600"]'
-            )
-
-            if plays:
-                data["plays"] = re.findall(r"\w+", plays.text)
-            else:
-                data["plays"] = []
-
-            data["type"] = self.category
-
-            ext_page_data.append(data)
 
         print(" " * 30, end="\r")
         return ext_page_data
@@ -105,16 +98,12 @@ class Parser:
         )
 
     @staticmethod
-    def __get_rate(bar: Match[str] | None) -> int:
-        """Get rating points from a rating bar."""
-
-        def groups(result: Match[str]) -> Sequence[str]:
-            return result.groups()
-
-        return int(groups(bar)[0]) if bar is not None else 99
+    def __get_rate(bar: re.Match[str] | None) -> int:
+        """Get rating points from a rating bar; 99 when the page has none."""
+        return int(bar.group(1)) if bar is not None else 99
 
     @staticmethod
-    def __extract_text(arr: list[Tag]) -> list[str]:
+    def __extract_text(arr: Iterable[Tag]) -> list[str]:
         """Extract texts from each node in an array."""
 
         def ext_text_node(v: Tag) -> str | None:

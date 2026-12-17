@@ -1,0 +1,113 @@
+[build-system]
+build-backend = "hatchling.build"
+requires = [ "hatchling", "uv-dynamic-versioning" ]
+
+[project]
+name = "doonroom-db"
+description = "同人音声の部屋 (http://doonroom.blog.jp/) Unofficial DB"
+readme = "README.md"
+keywords = [
+  "asmr",
+  "database",
+  "dojin",
+  "doonroom",
+  "scraping",
+  "sqlite",
+]
+license = { text = "MIT" }
+authors = [ { name = "eggplants", email = "w10776e8w@yahoo.co.jp" } ]
+requires-python = ">=3.11"
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Typing :: Typed",
+]
+dynamic = [ "version" ]
+dependencies = [
+  "beautifulsoup4>=4.15",
+  "lxml>=6.2.1",
+]
+urls.Documentation = "https://eggplants.github.io/doonroom_db/"
+urls.Issues = "https://github.com/eggplants/doonroom_db/issues"
+urls.Repository = "https://github.com/eggplants/doonroom_db"
+scripts.ddb = "doonroom_db.cli:main"
+
+[dependency-groups]
+dev = [
+  "pymarkdownlnt>=0.9.40",
+  "pyproject-fmt-py>=0",
+  "pytest>=9.1.1",
+  "pytest-cov>=7",
+]
+docs = [
+  "pdoc>=16",
+]
+
+[tool.hatch]
+version.source = "uv-dynamic-versioning"
+build.targets.wheel.packages = [ "doonroom_db" ]
+build.targets.sdist.packages = [ "doonroom_db" ]
+
+[tool.uv]
+python-downloads = "never"
+default-groups = [
+  "dev",
+  "docs",
+]
+exclude-newer = "P7D"
+# Own package: no cooldown needed.
+exclude-newer-package = { pyproject-fmt-py = "P0D" }
+preview = true
+
+[tool.ruff]
+line-length = 120
+format.indent-style = "space"
+format.quote-style = "double"
+lint.select = [ "ALL" ]
+lint.ignore = [
+  "COM812",
+  "CPY001", # Missing copyright notice (LICENSE.txt covers the project; no per-file headers)
+  "D",
+]
+lint.per-file-ignores."doonroom_db/cli.py" = [
+  "T201", # `print` found
+]
+lint.per-file-ignores."doonroom_db/database.py" = [
+  "T201", # `print` found (SQL errors are reported and the build goes on)
+]
+lint.per-file-ignores."doonroom_db/download.py" = [
+  "S310", # URL open for permitted schemes (the scheme is checked right before the request)
+  "T201", # `print` found (progress line)
+]
+lint.per-file-ignores."doonroom_db/parser.py" = [
+  "N818", # Exception name without an Error suffix (`ParseUnknownCategory` is public)
+  "T201", # `print` found (progress line)
+]
+lint.per-file-ignores."scripts/**" = [
+  "INP001", # Implicit namespace package (standalone dev scripts)
+  "T201",   # `print` found
+]
+lint.per-file-ignores."tests/**" = [
+  "ANN",     # Missing type annotations (tests/fixtures)
+  "ARG",     # Unused arguments (pytest fixtures, lambda stubs)
+  "INP001",  # Implicit namespace package (no __init__ in tests)
+  "PLR2004", # Magic value used in comparison
+  "RUF001",  # Ambiguous unicode (the fixtures copy the blog's Japanese markup)
+  "S101",    # Use of assert detected
+  "S603",    # `subprocess` call (runs the repository's own script)
+]
+lint.pydocstyle.convention = "google"
+
+[tool.uv-dynamic-versioning]
+vcs = "git"
+style = "semver"
+fallback-version = "0.0.0"
