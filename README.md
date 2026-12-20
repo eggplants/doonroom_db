@@ -14,12 +14,6 @@
   <https://github.com/eggplants/doonroom_db/actions/workflows/data.yml>
 )
 
-[![ghcr size](
-  <https://ghcr-badge.egpl.dev/eggplants/doonroom_db/size>
-)](
-  <https://github.com/eggplants/doonroom_db/pkgs/container/doonroom_db>
-)
-
 - A Building Tool for [同人音声の部屋] Unofficial DB
 - Separate table for each category in DB
   - [同人音声] (Dojin Voice) and [催眠音声] (Hypno Voice)
